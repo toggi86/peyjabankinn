@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { compareDesc, format, parseISO } from "date-fns";
 import { is, enGB } from "date-fns/locale";
@@ -15,6 +15,7 @@ export default function PlayerGuesses() {
   const { t, i18n } = useTranslation();
   const locale = i18n.language?.startsWith("en") ? enGB : is;
   const { username } = useParams();
+  const league = useLocation().state?.league; // when opened from the leaderboard of a league
   const { selectedCompetition } = useCompetition();
 
   const [data, setData] = useState(null);
@@ -62,8 +63,11 @@ export default function PlayerGuesses() {
 
   return (
     <div className="mx-auto max-w-3xl px-3 py-5 sm:px-4">
-      <Link to="/scores" className="inline-flex min-h-11 items-center gap-1 font-semibold text-blue-600 hover:underline">
-        <span aria-hidden="true">←</span> {t("leaderboard.title")}
+      <Link
+        to={league ? `/leagues/${league.id}` : "/scores"}
+        className="inline-flex min-h-11 items-center gap-1 font-semibold text-blue-600 hover:underline"
+      >
+        <span aria-hidden="true">←</span> {league?.name ?? t("leaderboard.title")}
       </Link>
       <h1 className="mb-3 break-words text-2xl font-bold">{t("player.guessesOf", { username })}</h1>
 

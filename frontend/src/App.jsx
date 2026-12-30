@@ -12,6 +12,9 @@ import Matches from "./pages/Matches.jsx";
 import Tip from "./pages/Tip.jsx";
 import PlayerGuesses from "./pages/PlayerGuesses.jsx";
 import Scores from "./pages/Scores.jsx";
+import Leagues from "./pages/Leagues.jsx";
+import League from "./pages/League.jsx";
+import JoinLeague, { PendingInvite } from "./pages/JoinLeague.jsx";
 import AdminScores from "./pages/AdminScores.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 import ResetPasswordConfirm from "./pages/ResetPasswordConfirm.jsx"
@@ -20,6 +23,7 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-100">
       <Navbar /> {/* Always visible */}
+      <PendingInvite />
 
       <Routes>
         {/* Public routes */}
@@ -69,6 +73,26 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        {/* Private leagues */}
+        <Route
+          path="/leagues"
+          element={
+            <ProtectedRoute>
+              <Leagues />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/leagues/:id"
+          element={
+            <ProtectedRoute>
+              <League />
+            </ProtectedRoute>
+          }
+        />
+        {/* Invite link: public, so new players see what they are invited to */}
+        <Route path="/join/:code" element={<JoinLeague />} />
 
         {/* Admin-only scores */}
         <Route
