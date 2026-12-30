@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AuthLayout from "../components/AuthLayout";
+import GoogleAuth from "../components/GoogleAuth";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -49,6 +50,7 @@ const Login = () => {
 
   return (
     <AuthLayout>
+      <GoogleAuth>
       <h1 className="text-3xl font-bold text-center mb-6">
         {t("auth.login.title")}
       </h1>
@@ -112,6 +114,7 @@ const Login = () => {
           {t("auth.login.register")}
         </Link>
       </p>
+      </GoogleAuth>
     </AuthLayout>
   );
 };

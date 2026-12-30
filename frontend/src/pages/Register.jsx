@@ -1,14 +1,18 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import AuthLayout from "../components/AuthLayout";
+import GoogleAuth from "../components/GoogleAuth";
+import Turnstile from "../components/Turnstile";
 import api from "../api/client";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useAuthConfig } from "../utils/authConfig";
 
 export default function Register() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { token } = useAuth();
+  const { turnstile_site_key: siteKey } = useAuthConfig();
 
   const [form, setForm] = useState({
     full_name: "",
@@ -19,6 +23,9 @@ export default function Register() {
 
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [botToken, setBotToken] = useState("");
+  const [attempt, setAttempt] = useState(0); // a new bot check for each attempt, a token works once
+  const handleBotToken = useCallback((value) => setBotToken(value), []);
 
   useEffect(() => {
     if (token) {
@@ -40,12 +47,19 @@ export default function Register() {
     setErrors({});
 
     try {
-      await api.post("auth/register/", form);
+      await api.post("auth/register/", { ...form, turnstile: botToken });
       navigate("/login");
     } catch (err) {
       const data = err.response?.data;
 
-      if (data && typeof data === "object") {
+      setBotToken("");
+      setAttempt((n) => n + 1);
+
+      if (err.response?.status === 429) {
+        setErrors({ general: t("auth.login.tooMany") });
+      } else if (data?.turnstile) {
+        setErrors({ general: t("auth.register.botCheck") });
+      } else if (data && typeof data === "object") {
         setErrors(data); // DRF field errors
       } else {
         setErrors({ general: t("auth.register.error") });
@@ -57,6 +71,7 @@ export default function Register() {
 
   return (
     <AuthLayout>
+      <GoogleAuth>
       <h1 className="text-3xl font-bold text-center mb-6">
         {t("auth.register.title")}
       </h1>
@@ -132,6 +147,8 @@ export default function Register() {
           )}
         </div>
 
+        {siteKey && <Turnstile key={attempt} siteKey={siteKey} onToken={handleBotToken} />}
+
         {/* General error */}
         {errors.general && (
           <div className="text-sm text-red-600 text-center">
@@ -141,9 +158,9 @@ export default function Register() {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || (siteKey && !botToken)}
           className={`w-full min-h-12 rounded-lg font-semibold text-white transition ${
-            submitting
+            submitting || (siteKey && !botToken)
               ? "bg-blue-400 cursor-not-allowed"
               : "bg-blue-600 hover:bg-blue-700"
           }`}
@@ -153,6 +170,7 @@ export default function Register() {
             : t("auth.register.submit")}
         </button>
       </form>
+      </GoogleAuth>
     </AuthLayout>
   );
 }

@@ -60,8 +60,8 @@ api.interceptors.response.use(
 
         const newAccess = res.data.access;
         localStorage.setItem("accessToken", newAccess);
+        if (res.data.refresh) localStorage.setItem("refreshToken", res.data.refresh);
 
-        api.defaults.headers.Authorization = `Bearer ${newAccess}`;
         originalRequest.headers.Authorization = `Bearer ${newAccess}`;
 
         processQueue(null, newAccess);
@@ -71,9 +71,12 @@ api.interceptors.response.use(
       } catch (refreshErr) {
         processQueue(refreshErr, null);
 
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        window.location.href = "/login"; // token fully invalid
+        // Only a refused token logs out, not a lost connection or a server restart
+        if (refreshErr.response?.status === 401) {
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("refreshToken");
+          window.location.href = "/login";
+        }
 
         return Promise.reject(refreshErr);
       } finally {

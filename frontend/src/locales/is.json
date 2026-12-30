@@ -113,7 +113,7 @@
       "submit": "Innskrá",
       "loggingIn": "Skrái inn...",
       "error": "Rangt notendanafn, netfang eða lykilorð.",
-      "tooMany": "Of margar tilraunir. Reyndu aftur eftir mínútu.",
+      "tooMany": "Of margar tilraunir. Reyndu aftur eftir smástund.",
       "noAccount": "Ertu ekki með aðgang?",
       "register": "Nýskráning",
       "forgotPassword": "Gleymt lykilorð?"
@@ -126,7 +126,22 @@
       "password": "Lykilorð",
       "submit": "Nýskrá",
       "submitting": "Skrái notanda...",
-      "error": "Nýskráning mistókst. Reyndu aftur."
+      "error": "Nýskráning mistókst. Reyndu aftur.",
+      "botCheck": "Ekki tókst að staðfesta að þú sért ekki botti. Reyndu aftur."
+    },
+    "google": {
+      "or": "eða",
+      "error": "Innskráning með Google tókst ekki. Reyndu aftur.",
+      "inAppBrowser": "Opnaðu síðuna í Safari eða Chrome til að skrá þig inn með Google.",
+      "linkTitle": "Tengja við Google",
+      "linkText": "Þú ert nú þegar með aðgang með þessu netfangi. Sláðu inn lykilorðið einu sinni og eftir það dugar Google.",
+      "linkSubmit": "Tengja og skrá inn",
+      "wrongPassword": "Rangt lykilorð.",
+      "registerTitle": "Veldu notendanafn",
+      "registerText": "Notendanafnið sést á stigatöflunni.",
+      "registerSubmit": "Nýskrá",
+      "usernameTaken": "Notendanafnið er frátekið eða ógilt. Það má ekki innihalda bil eða @.",
+      "cancel": "Hætta við"
     },
     "passwordRules": "Lykilorðið er of einfalt. Það þarf að vera minnst 6 stafir, ekki eingöngu tölustafir og ekki of algengt.",
     "resetPassword": {

@@ -22,7 +22,7 @@ export default function ResetPassword() {
       setSuccess(true);
     } catch (err) {
       setError(
-        err.response?.data?.detail || t("auth.resetPassword.error")
+        t(err.response?.status === 429 ? "auth.login.tooMany" : "auth.resetPassword.error")
       );
     } finally {
       setLoading(false);

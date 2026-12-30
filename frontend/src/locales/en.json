@@ -112,7 +112,7 @@
       "submit": "Login",
       "loggingIn": "Logging in...",
       "error": "Invalid username, email or password.",
-      "tooMany": "Too many attempts. Try again in a minute.",
+      "tooMany": "Too many attempts. Try again in a while.",
       "noAccount": "Don't have an account?",
       "register": "Register",
       "forgotPassword": "Forgot password?"
@@ -125,7 +125,22 @@
       "password": "Password",
       "submit": "Register",
       "submitting": "Registering...",
-      "error": "Registration failed. Please try again."
+      "error": "Registration failed. Please try again.",
+      "botCheck": "We could not confirm that you are not a bot. Please try again."
+    },
+    "google": {
+      "or": "or",
+      "error": "Google login failed. Please try again.",
+      "inAppBrowser": "Open this page in Safari or Chrome to log in with Google.",
+      "linkTitle": "Link with Google",
+      "linkText": "You already have a user with this email. Enter your password once, and after that Google is enough.",
+      "linkSubmit": "Link and log in",
+      "wrongPassword": "Wrong password.",
+      "registerTitle": "Pick a username",
+      "registerText": "The username is shown on the leaderboard.",
+      "registerSubmit": "Register",
+      "usernameTaken": "The username is taken or not valid. It cannot contain spaces or @.",
+      "cancel": "Cancel"
     },
     "passwordRules": "The password is too simple. Use at least 6 characters, not only numbers, and nothing too common.",
     "resetPassword": {

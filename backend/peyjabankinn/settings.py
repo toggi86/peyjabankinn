@@ -120,6 +120,10 @@ REST_FRAMEWORK = {
     ),
     'DEFAULT_THROTTLE_RATES': {
         'login': '10/min',
+        'login_failed': '50/hour',
+        'register': '40/hour',
+        'password_reset': '30/hour',
+        'password_reset_email': '5/hour',
     },
     # nginx is the only proxy, so the client address is the last one in X-Forwarded-For
     'NUM_PROXIES': 1,
@@ -127,8 +131,34 @@ REST_FRAMEWORK = {
 
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    # Players stay logged in as long as they visit at least this often
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=60),
+    'ROTATE_REFRESH_TOKENS': True,
+    # A new password logs out every device
+    'CHECK_REVOKE_TOKEN': True,
 }
+
+DJANGO_REST_PASSWORDRESET_THROTTLE_CLASSES = [
+    'accounts.throttles.PasswordResetAddressThrottle',
+    'accounts.throttles.PasswordResetEmailThrottle',
+]
+# Lets users who registered with Google add a password by email
+DJANGO_REST_MULTITOKENAUTH_REQUIRE_USABLE_PASSWORD = False
+
+# Both are optional. The Google button and the bot check only appear when these are set.
+GOOGLE_CLIENT_ID = os.getenv('GOOGLE_CLIENT_ID', '')
+TURNSTILE_SITE_KEY = os.getenv('TURNSTILE_SITE_KEY', '')
+TURNSTILE_SECRET_KEY = os.getenv('TURNSTILE_SECRET_KEY', '')
+
+if not DEBUG:
+    # The throttles count in the cache, which the gunicorn workers have to share
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+            'LOCATION': '/tmp/peyjabankinn-cache',
+            'OPTIONS': {'MAX_ENTRIES': 20000},
+        }
+    }
 
 
 # --------------------
