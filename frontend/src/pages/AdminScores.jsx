@@ -4,6 +4,7 @@ import { compareAsc, format, parseISO } from "date-fns";
 import { is, enGB } from "date-fns/locale";
 import api from "../api/client";
 import MatchCard from "../components/MatchCard";
+import ReportUpload from "../components/ReportUpload";
 import { useCompetition } from "../context/CompetitionContext";
 import { getStages, groupLabel } from "../utils/stages";
 
@@ -200,6 +201,8 @@ export default function AdminScores() {
           </div>
         </section>
       ))}
+
+      <ReportUpload />
     </div>
   );
 }

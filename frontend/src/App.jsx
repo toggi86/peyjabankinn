@@ -9,6 +9,8 @@ import AdminBonus from "./pages/AdminBonus.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import Matches from "./pages/Matches.jsx";
+import Standings from "./pages/Standings.jsx";
+import Team from "./pages/Team.jsx";
 import Tip from "./pages/Tip.jsx";
 import PlayerGuesses from "./pages/PlayerGuesses.jsx";
 import Scores from "./pages/Scores.jsx";
@@ -39,6 +41,26 @@ function App() {
 
         {/* Matches page: public */}
         <Route path="/matches" element={<Matches />} />
+
+        {/* Group tables of the tournament */}
+        <Route
+          path="/standings"
+          element={
+            <ProtectedRoute>
+              <Standings />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* One team: its players and matches */}
+        <Route
+          path="/teams/:code"
+          element={
+            <ProtectedRoute>
+              <Team />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Tip step by step */}
         <Route
