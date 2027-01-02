@@ -76,6 +76,7 @@ export default function Navbar() {
     { to: "/matches", label: t("matches.title") },
     token && { to: "/scores", label: t("leaderboard.title") },
     { to: "/bonus", label: t("bonus.title") },
+    token && { to: "/standings", label: t("standings.title") },
     token && user?.is_staff && { to: "/adminscores", label: t("admin_scores") },
     token && user?.is_staff && { to: "/adminbonus", label: t("admin_bonus") },
   ].filter(Boolean);
@@ -100,7 +101,7 @@ export default function Navbar() {
             <span aria-hidden="true">Peyjabankinn</span>
           </Link>
 
-          <div className="hidden lg:flex space-x-4 items-center">
+          <div className="hidden xl:flex space-x-4 items-center">
             {links.map(({ to, label }) => (
               <Link key={to} to={to} className="hover:underline">{label}</Link>
             ))}
@@ -108,7 +109,7 @@ export default function Navbar() {
         </div>
 
         {/* RIGHT SIDE */}
-        <div className="hidden lg:flex items-center space-x-5">
+        <div className="hidden xl:flex items-center space-x-5">
           {showPicker && (
             <div className="relative">
               <button
@@ -155,7 +156,7 @@ export default function Navbar() {
         {/* MOBILE HAMBURGER */}
         <button
           type="button"
-          className="lg:hidden bg-blue-800 w-11 h-11 text-xl rounded-lg"
+          className="xl:hidden bg-blue-800 w-11 h-11 text-xl rounded-lg"
           aria-label={t("menu")}
           aria-expanded={mobileMenuOpen}
           onClick={() => (mobileMenuOpen ? closeMenu() : setMobileMenuOpen(true))}
@@ -165,7 +166,7 @@ export default function Navbar() {
 
         {/* MOBILE MENU, below the stripe */}
         {mobileMenuOpen && (
-          <div className="absolute left-0 top-[calc(100%+0.5rem)] z-40 w-full bg-blue-600 px-4 shadow-lg lg:hidden">
+          <div className="absolute left-0 top-[calc(100%+0.5rem)] z-40 w-full bg-blue-600 px-4 shadow-lg xl:hidden">
             <div className="divide-y divide-white/20 border-b border-white/20">
               {[...links, ...(token ? [] : authLinks)].map(({ to, label }) => (
                 <NavLink
