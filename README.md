@@ -2,6 +2,15 @@
 
 Tippleikur fyrir stórmót í handbolta. Bakendinn er Django með Postgres og framendinn React með Vite.
 
+## Einkadeildir
+
+Hver sem er getur stofnað deild undir „Einkadeildir“ og boðið í hana með hlekk (`/join/KÓÐI`) eða kóða.
+
+- Hver leikmaður tippar bara einu sinni og stigin gilda í öllum deildum sem hann er í.
+- Stigatafla deildar sýnir aðeins meðlimi hennar og aðeins þeir sjá hana.
+- Deildir eru ekki bundnar við mót og haldast því milli móta.
+- Stofnandinn getur breytt nafninu, skipt um kóða, fjarlægt meðlimi og eytt deildinni. Þegar meðlimur er fjarlægður breytist kóðinn og gamli hlekkurinn hættir að virka.
+
 ## Keyra á eigin vél
 
 Búðu til `.env` í rótinni:

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import api from "../api/client";
 import { useCompetition } from "../context/CompetitionContext";
 import { useAuth } from "../context/AuthContext";
+import LeagueTabs from "../components/LeagueTabs";
 
 // The API only sends `paid` to staff
 function PaidBadge({ row, onToggle }) {
@@ -59,7 +60,7 @@ const PODIUM = [
   { index: 2, block: "h-14 bg-gradient-to-b from-orange-200 to-orange-400 text-orange-950" },
 ];
 
-function Podium({ scores }) {
+function Podium({ scores, league }) {
   const { t } = useTranslation();
   return (
     <ol className="mx-auto mb-5 grid max-w-xl grid-cols-3 items-end gap-2 border-b-4 border-gray-300 px-1 pt-2">
@@ -68,6 +69,7 @@ function Podium({ scores }) {
           <Rank index={index} />
           <Link
             to={playerPath(scores[index].user)}
+            state={{ league }}
             className="w-full truncate font-semibold text-gray-900 hover:underline"
           >
             {scores[index].user}
@@ -82,7 +84,8 @@ function Podium({ scores }) {
   );
 }
 
-export default function Scores() {
+/** The leaderboard of the selected competition, or only of the members of one league. */
+export function Leaderboard({ league }) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const currentUser = user?.username;
@@ -98,7 +101,7 @@ export default function Scores() {
     if (!selectedCompetition) return;
     setLoading(true);
     try {
-      const res = await api.get(`scores/?competition=${selectedCompetition}`);
+      const res = await api.get(`scores/?competition=${selectedCompetition}${league ? `&league=${league.id}` : ""}`);
       setScores(res.data);
     } catch (err) {
       console.error(err);
@@ -110,7 +113,7 @@ export default function Scores() {
   useEffect(() => {
     setScores([]);
     loadScores();
-  }, [selectedCompetition]);
+  }, [selectedCompetition, league?.id, league?.member_count]);
 
   const togglePaid = async ({ participant, paid }) => {
     try {
@@ -137,10 +140,8 @@ export default function Scores() {
     return <div className="text-center mt-10 text-gray-600">{t("leaderboard.loading")}</div>;
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-4 pt-5 pb-16 md:pb-5 relative">
-      <h1 className="text-2xl font-bold mb-4">🏆 {t("leaderboard.title")}</h1>
-
-      {scores.length >= 3 && scores[0].points > 0 && <Podium scores={scores} />}
+    <>
+      {scores.length >= 3 && scores[0].points > 0 && <Podium scores={scores} league={league} />}
 
       {/* Desktop Table */}
       <div className="hidden md:block overflow-x-auto border rounded-xl bg-white shadow-sm">
@@ -173,7 +174,7 @@ export default function Scores() {
               >
                 <td className="px-2 py-2 text-center"><Rank index={i} /></td>
                 <td className="px-2 py-2.5 font-medium">
-                  <Link to={playerPath(row.user)} className="text-blue-600 underline-offset-2 hover:underline">
+                  <Link to={playerPath(row.user)} state={{ league }} className="text-blue-600 underline-offset-2 hover:underline">
                     {row.user}
                   </Link>
                   <PaidBadge row={row} onToggle={togglePaid} />
@@ -205,6 +206,7 @@ export default function Scores() {
               <div className="flex items-center pr-3">
                 <Link
                   to={playerPath(row.user)}
+                  state={{ league }}
                   className="flex min-w-0 flex-1 items-center gap-3 p-3 text-left"
                 >
                   <Rank index={i} />
@@ -246,6 +248,17 @@ export default function Scores() {
           <span className="font-semibold">{scores[myIndex].points} {t("leaderboard.pointsAbbr")}</span>
         </div>
       )}
+    </>
+  );
+}
+
+export default function Scores() {
+  const { t } = useTranslation();
+  return (
+    <div className="max-w-5xl mx-auto px-3 sm:px-4 pt-5 pb-16 md:pb-5 relative">
+      <h1 className="text-2xl font-bold mb-4">🏆 {t("leaderboard.title")}</h1>
+      <LeagueTabs />
+      <Leaderboard />
     </div>
   );
 }

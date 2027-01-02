@@ -14,6 +14,22 @@ const SCORING = [
   { points: 0, rule: "wrong", guess: "30–32" },
 ];
 
+/** A numbered step. The texts are under `frontpage` in the locale files. */
+function Step({ number, name }) {
+  const { t } = useTranslation();
+  return (
+    <li className="flex gap-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 font-bold text-white">
+        {number}
+      </span>
+      <div className="min-w-0">
+        <p className="font-semibold text-gray-900">{t(`frontpage.${name}.title`)}</p>
+        <p className="text-gray-600">{t(`frontpage.${name}.text`)}</p>
+      </div>
+    </li>
+  );
+}
+
 export default function Frontpage() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -44,15 +60,7 @@ export default function Frontpage() {
           <h2 className="mb-4 text-xl font-bold text-gray-900">{t("frontpage.howTo.title")}</h2>
           <ol className="space-y-4">
             {["guess", "change", "bonus", "pay"].map((step, i) => (
-              <li key={step} className="flex gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 font-bold text-white">
-                  {i + 1}
-                </span>
-                <div>
-                  <p className="font-semibold text-gray-900">{t(`frontpage.howTo.${step}.title`)}</p>
-                  <p className="text-gray-600">{t(`frontpage.howTo.${step}.text`)}</p>
-                </div>
-              </li>
+              <Step key={step} number={i + 1} name={`howTo.${step}`} />
             ))}
           </ol>
         </section>
@@ -88,44 +96,35 @@ export default function Frontpage() {
         </section>
       </div>
 
-      {/* Action cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl">
+      {/* Private leagues */}
+      <section className="mb-4 w-full max-w-4xl rounded-xl border bg-white p-5 shadow-sm">
+        <h2 className="mb-1 text-xl font-bold text-gray-900">{t("leagues.title")}</h2>
+        <p className="mb-4 text-gray-600">{t("frontpage.leagues.intro")}</p>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {["create", "invite", "follow"].map((step, i) => (
+            <Step key={step} number={i + 1} name={`leagues.${step}`} />
+          ))}
+        </ol>
         <Link
-          to="/matches"
-          className="p-6 bg-white rounded-xl shadow hover:shadow-lg transition border text-center"
+          to="/leagues"
+          className="mt-5 flex min-h-12 w-full items-center justify-center rounded-lg bg-blue-600 px-6 font-semibold text-white transition hover:bg-blue-700 sm:w-fit"
         >
-          <h2 className="text-xl font-semibold mb-2">
-            {t("frontpage.cards.matches.title")}
-          </h2>
-          <p className="text-gray-600">
-            {t("frontpage.cards.matches.description")}
-          </p>
+          {t("frontpage.leagues.open")}
         </Link>
+      </section>
 
-        <Link
-          to="/scores"
-          className="p-6 bg-white rounded-xl shadow hover:shadow-lg transition border text-center"
-        >
-          <h2 className="text-xl font-semibold mb-2">
-            {t("frontpage.cards.leaderboard.title")}
-          </h2>
-          <p className="text-gray-600">
-            {t("frontpage.cards.leaderboard.description")}
-          </p>
-        </Link>
-
-        <Link
-          to="/bonus"
-          className="p-6 bg-white rounded-xl shadow hover:shadow-lg transition border text-center"
-        >
-          <h2 className="text-xl font-semibold mb-2">
-            {t("frontpage.cards.bonus.title")}
-          </h2>
-          <p className="text-gray-600">
-            {t("frontpage.cards.bonus.description")}
-          </p>
-        </Link>
-      </div>
+      {/* Good to know */}
+      <section className="w-full max-w-4xl rounded-xl border bg-white p-5 shadow-sm">
+        <h2 className="mb-4 text-xl font-bold text-gray-900">{t("frontpage.goodToKnow.title")}</h2>
+        <ul className="grid gap-4 md:grid-cols-3">
+          {["others", "tie", "later"].map((item) => (
+            <li key={item}>
+              <p className="font-semibold text-gray-900">{t(`frontpage.goodToKnow.${item}.title`)}</p>
+              <p className="text-gray-600">{t(`frontpage.goodToKnow.${item}.text`)}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

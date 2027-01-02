@@ -1,5 +1,6 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
+from .leagues import LeagueViewSet
 from .views import (
     BonusChoicesViewSet,
     BonusQuestionViewSet,
@@ -24,6 +25,7 @@ router.register("bonus-question-choices", BonusQuestionChoicesViewSet)
 router.register("bonus-answers", UserBonusAnswerViewSet, basename="bonus-answers")
 router.register(r"competitions", CompetitionViewSet, basename="competition")
 router.register(r"participants", ParticipantViewSet, basename="participant")
+router.register(r"leagues", LeagueViewSet, basename="league")
 
 urlpatterns = [
     path('', include(router.urls)),

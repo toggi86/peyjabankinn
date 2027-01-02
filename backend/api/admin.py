@@ -10,6 +10,7 @@ from api.models import (
     BonusQuestionChoices,
     BonusChoices,
     Competition,
+    League,
     Participant,
     UserBonusAnswer,
 )
@@ -23,6 +24,13 @@ admin.site.register(BonusQuestionChoices)
 admin.site.register(BonusChoices)
 admin.site.register(Competition)
 admin.site.register(UserBonusAnswer)
+
+@admin.register(League)
+class LeagueAdmin(admin.ModelAdmin):
+    list_display = ('name', 'owner', 'code', 'created_at')
+    list_select_related = ('owner',)
+    search_fields = ('name', 'code', 'owner__username')
+    autocomplete_fields = ('owner', 'members')
 
 @admin.register(Participant)
 class ParticipantAdmin(admin.ModelAdmin):

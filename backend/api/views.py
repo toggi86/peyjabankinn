@@ -8,6 +8,7 @@ from django.db.models import (
     Count,
     Sum
 )
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -39,6 +40,7 @@ from api.models import (
     BonusQuestionChoices,
     Competition,
     Game,
+    League,
     Participant,
     Team,
     UserBonusAnswer,
@@ -196,9 +198,18 @@ def leaderboard(request):
     Leaderboard including:
       - Match guessing points (0–5)
       - Bonus questions (5 points per correct answer)
+    With ?league= only its members are included, and only members can see it.
     """
 
     competition_id = request.query_params.get("competition")
+
+    league_members = None
+    league_id = request.query_params.get("league")
+    if league_id:
+        if not league_id.isdecimal() or not request.user.is_authenticated:
+            raise Http404
+        league = get_object_or_404(League, pk=league_id, members=request.user)
+        league_members = dict(league.members.values_list("id", "username"))
 
     # --------------------------
     # 1) MATCH GUESS SCORING (FILTERED)
@@ -207,6 +218,8 @@ def leaderboard(request):
 
     if competition_id:
         guesses = guesses.filter(match__competition_id=competition_id)
+    if league_members is not None:
+        guesses = guesses.filter(user__in=league_members)
 
     guesses_with_points = guesses.annotate(
         home_correct=Case(
@@ -278,6 +291,8 @@ def leaderboard(request):
         bonus_answers = bonus_answers.filter(
             question__competition_id=competition_id
         )
+    if league_members is not None:
+        bonus_answers = bonus_answers.filter(user__in=league_members)
 
     bonus_scores = bonus_answers.annotate(
         is_correct=Case(
@@ -299,8 +314,15 @@ def leaderboard(request):
     # --------------------------
     leaderboard_data = []
 
+    usernames = {
+        user_id: row["user__username"]
+        for user_id, row in (match_by_user | bonus_by_user).items()
+    }
+    # Everyone in a league is listed, also before their first guess
+    usernames |= league_members or {}
+
     # Include users who only guessed matches or only answered bonus questions
-    for user_id in match_by_user.keys() | bonus_by_user.keys():
+    for user_id, username in usernames.items():
 
         m = match_by_user.get(user_id, {
             "match_points": 0,
@@ -315,7 +337,7 @@ def leaderboard(request):
 
         total_points = m["match_points"] + b["total_bonus_points"]
         leaderboard_data.append({
-            "user": (m if "user__username" in m else b)["user__username"],
+            "user": username,
             "points": total_points,
             "match_points": m["match_points"],
             "bonus_points": b["total_bonus_points"],

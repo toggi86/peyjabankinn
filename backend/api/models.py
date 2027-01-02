@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.utils.crypto import get_random_string
 
 User = get_user_model()
 
@@ -153,3 +154,27 @@ class UserGuess(models.Model):
     def lock_datetime(self):
         return self.match.match_date
 
+
+
+# Without 0/O and 1/I/L, since codes are also read aloud and typed in
+INVITE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ"
+
+
+def new_invite_code():
+    return get_random_string(8, INVITE_ALPHABET)
+
+
+class League(models.Model):
+    """
+    A private league: the leaderboard of its members only.
+    Not tied to a competition, so the same group can go on to the next one.
+    """
+    name = models.CharField(max_length=40)
+    code = models.CharField(max_length=8, unique=True, default=new_invite_code, editable=False)
+    # Also a member. Empty if the account was deleted, the others keep the league.
+    owner = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="owned_leagues")
+    members = models.ManyToManyField(User, related_name="leagues", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
